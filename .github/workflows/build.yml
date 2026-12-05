@@ -41,9 +41,15 @@ jobs:
             ~/.buildozer
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Build
         shell: bash
-        run: buildozer -v android debug 2>&1 | tee build.log
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"; java -version
+          buildozer -v android debug 2>&1 | tee build.log
       - name: Save log on failure
         if: failure()
         run: |
