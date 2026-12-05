@@ -4,6 +4,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -28,7 +31,19 @@ jobs:
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
       - name: Build
-        run: buildozer -v android debug
+        shell: bash
+        run: buildozer -v android debug 2>&1 | tee build.log
+      - name: Save log on failure
+        if: failure()
+        run: |
+          tail -n 250 build.log > /tmp/tail.log || echo "no log" > /tmp/tail.log
+          git config user.name ci && git config user.email ci@example.com
+          git checkout --orphan buildlog
+          git rm -rf . -q || true
+          cp /tmp/tail.log build-tail.log
+          git add build-tail.log
+          git commit -q -m "build log"
+          git push -f origin buildlog
       - uses: actions/upload-artifact@v4
         with:
           name: GameTrimmer-apk
