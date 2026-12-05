@@ -5,7 +5,7 @@ package.domain = org.trimmer
 source.dir = .
 source.include_exts = py
 version = 1.0
-requirements = python3,kivy==2.3.0,pyjnius,android
+requirements = python3==3.11.5,hostpython3==3.11.5,kivy==2.3.0,pyjnius,android
 orientation = portrait
 fullscreen = 0
 android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE
@@ -13,6 +13,7 @@ android.api = 33
 android.minapi = 24
 android.ndk = 25b
 android.ndk_api = 24
+p4a.branch = v2024.01.21
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 
