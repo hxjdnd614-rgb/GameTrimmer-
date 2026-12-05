@@ -47,7 +47,14 @@ jobs:
       - name: Save log on failure
         if: failure()
         run: |
-          tail -n 250 build.log > /tmp/tail.log || echo "no log" > /tmp/tail.log
+          python - <<'PY'
+          import re
+          L = open("build.log", errors="replace").read().splitlines()
+          L = [re.sub(r"\x1b\[[0-9;]*m", "", x) for x in L]
+          idx = [i for i, x in enumerate(L) if "Command failed" in x or "# Environment" in x]
+          end = idx[0] if idx else len(L)
+          open("/tmp/tail.log", "w").write("\n".join(L[max(0, end - 120):end + 5]))
+          PY
           git config user.name ci && git config user.email ci@example.com
           git checkout --orphan buildlog
           git rm -rf . -q || true
