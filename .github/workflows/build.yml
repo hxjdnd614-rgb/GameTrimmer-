@@ -23,6 +23,17 @@ jobs:
             cmake libffi-dev libssl-dev
       - name: Python deps
         run: pip install buildozer "cython==0.29.36" virtualenv
+      - name: Patch buildozer to skip pre-release build-tools
+        run: |
+          python - <<'PY'
+          import buildozer.targets.android as a
+          p = a.__file__
+          s = open(p).read()
+          old = "build_tools_versions.append(parse(version))"
+          new = "if not parse(version).is_prerelease: build_tools_versions.append(parse(version))"
+          assert old in s
+          open(p, "w").write(s.replace(old, new))
+          PY
       - name: Cache buildozer
         uses: actions/cache@v4
         with:
